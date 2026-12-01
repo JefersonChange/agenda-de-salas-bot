@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { readFileSync } from "node:fs";
 import type { Db } from "./db.ts";
 import { HttpError, sendJson } from "./http.ts";
-import { listRooms } from "./routes/rooms.ts";
+import { listAvailableRooms, listRooms } from "./routes/rooms.ts";
 import { cancelBooking, createBooking, listBookings } from "./routes/bookings.ts";
 
 const PUBLIC = new URL("../public/", import.meta.url);
@@ -40,6 +40,9 @@ async function route(
   const method = req.method ?? "GET";
   if (method === "GET" && pathname in STATIC) return serveStatic(res, STATIC[pathname]);
   if (method === "GET" && pathname === "/api/rooms") return listRooms(db, req, res);
+  if (method === "GET" && pathname === "/api/rooms/available") {
+    return listAvailableRooms(db, req, res);
+  }
   if (method === "GET" && pathname === "/api/bookings") return listBookings(db, req, res);
   if (method === "POST" && pathname === "/api/bookings") {
     return createBooking(db, req, res, clock());
